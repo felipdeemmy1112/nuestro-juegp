@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuestra aventura</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d25;color:white;
+ font-family:Arial;text-align:center;
+}
+h1{color:#ffb6dc}
+#game{
+ max-width:700px;margin:20px auto;padding:15px;
+}
+#scene{
+ height:390px;position:relative;overflow:hidden;
+ border:3px solid #7964b5;border-radius:15px;
+ background:linear-gradient(#10183e,#393568);
+}
+.star{position:absolute;color:#fff6a5}
+.building{
+ position:absolute;bottom:0;width:100%;height:110px;
+ background:#171b3b;
+}
+.player{
+ position:absolute;bottom:105px;left:45%;
+ font-size:48px;transition:left .12s;
+}
+#message{
+ background:#24264b;padding:18px;
+ border-radius:12px;margin:12px 0;
+ min-height:65px;
+}
+button{
+ background:#e987bd;color:#24152d;border:0;
+ padding:13px 20px;border-radius:12px;
+ font-weight:bold;margin:5px;font-size:16px;
+}
+.controls{margin:12px}
+small{color:#c8c8e9}
+</style>
+</head>
+<body>
+<div id="game">
+<h1>🌙 Nuestra aventura ✨</h1>
+<p>Una pequeña historia comienza esta noche...</p>
+
+<div id="scene">
+<span class="star" style="top:30px;left:15%">✦</span>
+<span class="star" style="top:70px;left:75%">✧</span>
+<span class="star" style="top:120px;left:35%">✦</span>
+<span class="star" style="top:45px;left:55%">✧</span>
+<div class="building"></div>
+<div class="player" id="player">🧑🏻</div>
+</div>
+
+<div id="message">
+¡Hola! Bienvenido a nuestra aventura.
+Usa las flechas para caminar y encontrar las estrellas.
+</div>
+
+<div class="controls">
+<button onclick="move(-1)">⬅️</button>
+<button onclick="move(1)">➡️</button>
+</div>
+
+<p>⭐ Estrellas encontradas: <span id="score">0</span>/3</p>
+<button onclick="next()">Continuar historia ❤️</button>
+<br><small>Creado con mucho cariño.</small>
+</div>
+
+<script>
+let position=45;
+let score=0;
+let step=0;
+
+function move(direction){
+ position+=direction*7;
+ position=Math.max(3,Math.min(90,position));
+ document.getElementById("player").style.left=position+"%";
+
+ if(score<3 && Math.random()<0.25){
+ score++;
+ document.getElementById("score").textContent=score;
+ document.getElementById("message").textContent=
+ "¡Encontraste una estrella! ⭐";
+ }
+}
+
+function next(){
+ step++;
+ let messages=[
+ "Cada aventura comienza con un primer paso. 🌙",
+ "Los mejores recuerdos se construyen poco a poco. ✨",
+ "¡Has llegado al final del primer capítulo! ❤️",
+ "Esto apenas comienza... ¡pronto habrá más aventuras!"
+ ];
+ document.getElementById("message").textContent=
+ messages[Math.min(step-1,messages.length-1)];
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft")move(-1);
+ if(e.key==="ArrowRight")move(1);
+});
+</script>
+</body>
+</html>
