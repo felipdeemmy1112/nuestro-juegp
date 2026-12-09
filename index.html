@@ -2,110 +2,230 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nuestra aventura</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crea tu videojuego de Navidad</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#080d25;color:white;
- font-family:Arial;text-align:center;
-}
-h1{color:#ffb6dc}
-#game{
- max-width:700px;margin:20px auto;padding:15px;
-}
-#scene{
- height:390px;position:relative;overflow:hidden;
- border:3px solid #7964b5;border-radius:15px;
- background:linear-gradient(#10183e,#393568);
-}
-.star{position:absolute;color:#fff6a5}
-.building{
- position:absolute;bottom:0;width:100%;height:110px;
- background:#171b3b;
-}
-.player{
- position:absolute;bottom:105px;left:45%;
- font-size:48px;transition:left .12s;
-}
-#message{
- background:#24264b;padding:18px;
- border-radius:12px;margin:12px 0;
- min-height:65px;
-}
-button{
- background:#e987bd;color:#24152d;border:0;
- padding:13px 20px;border-radius:12px;
- font-weight:bold;margin:5px;font-size:16px;
-}
-.controls{margin:12px}
-small{color:#c8c8e9}
+:root{--bg:#10163a;--ink:#fff4dc;--card:#fff4dc;--cink:#1b1740;--red:#ff4d5e;--gold:#ffc83d;--green:#2e9e6b;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Courier New",monospace;font-weight:700;overflow:hidden}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:none}
+#ui{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:7vh 18px 0;text-align:center;pointer-events:none}
+#ui>*{pointer-events:auto}
+h1{font-size:clamp(26px,8vw,40px);margin:0 0 6px;text-shadow:3px 3px 0 var(--red);line-height:1.1}
+p{margin:6px 0;font-size:clamp(14px,4vw,18px);line-height:1.35}
+.tag{color:var(--gold);letter-spacing:2px;font-size:13px}
+.card{background:var(--card);color:var(--cink);border:4px solid var(--cink);box-shadow:6px 6px 0 rgba(0,0,0,.5);padding:14px 16px;max-width:420px;width:100%;margin:10px 0}
+.card h2{margin:0 0 6px;font-size:18px}
+button{font:inherit;font-weight:700;font-size:clamp(15px,4.4vw,19px);color:var(--cink);background:var(--gold);border:4px solid var(--cink);box-shadow:0 5px 0 rgba(0,0,0,.55);padding:12px 18px;margin:7px 0;cursor:pointer;width:100%;max-width:420px}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.55)}
+button.red{background:var(--red);color:#fff}button.opt{background:var(--card)}button.ok{background:var(--green);color:#fff}button.bad{background:#7a2a35;color:#fff}
+#no{position:fixed;width:auto;max-width:none;padding:8px 18px;z-index:5;background:#ddd}
+.hint{font-size:13px;opacity:.8}
+#mute,#x{position:fixed;top:10px;width:auto;padding:6px 10px;margin:0;z-index:6;font-size:18px;display:none}
+#mute{right:10px}#x{left:10px}
+#w{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--card);color:var(--cink)}
+#wh{background:#1b1740;color:var(--ink);padding:14px;display:flex;justify-content:space-between;align-items:center}
+#wh b{display:flex;align-items:center;gap:8px}#wh i{background:var(--red);width:26px;height:26px;display:grid;place-items:center;font-style:normal}
+#st{color:#a99cff;font-size:13px}
+#wb{flex:1;overflow:auto;padding:14px;max-width:520px;width:100%;margin:0 auto}
+#wb h2{margin:0 0 10px}#wb h3{margin:16px 0 4px;font-size:16px}#wb p{margin:10px 0 2px;font-size:15px}
+#wf{display:flex;gap:10px;padding:10px 14px;background:#1b1740}#wf button{margin:0;flex:1}
+label{display:block;font-size:14px;margin-top:6px}
+input,textarea{font:inherit;font-size:16px;font-weight:700;width:100%;padding:10px;border:3px solid var(--cink);background:#fff;color:var(--cink);margin:4px 0 8px;border-radius:0}
+.sw{width:34px;height:34px;padding:0;margin:3px;box-shadow:none;border:3px solid var(--cink)}
+.chip{width:auto;padding:8px 12px;margin:3px;font-size:14px;background:#fff;box-shadow:none}
+.on{outline:4px solid var(--red)}.chip.on{background:var(--cink);color:#fff}
+.link{background:#fff;border:3px solid var(--cink);padding:10px;word-break:break-all;font-size:13px;margin:8px 0}
+.card img{display:block;width:100%;max-height:34vh;object-fit:cover;border:3px solid var(--cink);margin-top:8px}
+#qr{background:#fff;padding:8px;display:inline-block;margin-top:8px}
 </style>
 </head>
 <body>
-<div id="game">
-<h1>🌙 Nuestra aventura ✨</h1>
-<p>Una pequeña historia comienza esta noche...</p>
-
-<div id="scene">
-<span class="star" style="top:30px;left:15%">✦</span>
-<span class="star" style="top:70px;left:75%">✧</span>
-<span class="star" style="top:120px;left:35%">✦</span>
-<span class="star" style="top:45px;left:55%">✧</span>
-<div class="building"></div>
-<div class="player" id="player">🧑🏻</div>
-</div>
-
-<div id="message">
-¡Hola! Bienvenido a nuestra aventura.
-Usa las flechas para caminar y encontrar las estrellas.
-</div>
-
-<div class="controls">
-<button onclick="move(-1)">⬅️</button>
-<button onclick="move(1)">➡️</button>
-</div>
-
-<p>⭐ Estrellas encontradas: <span id="score">0</span>/3</p>
-<button onclick="next()">Continuar historia ❤️</button>
-<br><small>Creado con mucho cariño.</small>
-</div>
-
+<canvas id="c"></canvas>
+<div id="ui"></div>
+<button id="x">✕</button>
+<div id="w"><div id="wh"><b><i>2</i>JUGADOR 2</b><span id="st"></span></div><div id="wb"></div>
+<div id="wf"><button id="bk">◀ ATRÁS</button><button class="red" id="nx2"></button></div></div>
 <script>
-let position=45;
-let score=0;
-let step=0;
+const SUPA_URL = "", SUPA_KEY = ""; // pega aquí los datos de Supabase (para las fotos)
+const MUSIC = "musica.mp3"; // sube tu canción con este nombre ("" = sin música)
+const $ = s => document.querySelector(s), cv = $("#c"), g = cv.getContext("2d"), ui = $("#ui");
+const SK = ["#f6d3b0","#e8b88a","#c98e5f","#8a5a3a"], HC = ["#1e1712","#5a3a22","#8a5a2b","#c98a2b","#e8b85a","#b5482a","#777","#eee","#3a64c9","#d95a9a"], CC = ["#d6334a","#e8832a","#2e9e6b","#3a64c9","#7a4ac9","#d95a9a","#222","#bbb"], ST = ["Corto","Largo","Rizado","Chongo","Coleta","Rapado"];
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+let D = {me:"",you:"",yl:{skin:SK[0],style:"Largo",hair:HC[1],shirt:CC[0]},ml:{skin:SK[1],style:"Corto",hair:HC[0],shirt:CC[3]},
+ mem:[0,1,2].map(() => ({t:"",x:"",f:""})), quiz:[0,1,2].map(() => ({q:"",a:"",w:["",""]})), fq:"¿Pasas la Navidad conmigo?", fm:"Sabía que dirías que sí. Te quiero mucho. ❤️"};
+let G = D, stage = "wiz", px = .12, t = 0, hearts = [], bgm = null, pre = false;
 
-function move(direction){
- position+=direction*7;
- position=Math.max(3,Math.min(90,position));
- document.getElementById("player").style.left=position+"%";
-
- if(score<3 && Math.random()<0.25){
- score++;
- document.getElementById("score").textContent=score;
- document.getElementById("message").textContent=
- "¡Encontraste una estrella! ⭐";
- }
+// ---------- personajes ----------
+const R = (c,x,y,w,h,col) => { c.fillStyle = col; c.fillRect(Math.round(x),Math.round(y),w,h); };
+function person(c,x,y,o,flip,hat,b){
+  const X = (d,w) => flip ? x-d-w : x+d, r = (d,w,yy,h,col) => R(c,X(d,w),y+yy+b,w,h,col), h = o.hair;
+  r(2,8,-24,8,o.skin);
+  o.style == "Rapado" ? r(2,8,-25,1,h) : r(1,10,-26,3,h);
+  ({Largo:()=>{r(1,2,-24,13,h);r(9,2,-24,13,h)},Corto:()=>{r(1,2,-24,3,h);r(9,2,-24,3,h)},Rizado:()=>{r(0,12,-27,5,h);r(0,2,-24,5,h);r(10,2,-24,5,h)},
+   Chongo:()=>{r(1,2,-24,3,h);r(9,2,-24,3,h);r(8,4,-29,4,h)},Coleta:()=>{r(9,2,-24,3,h);r(10,2,-21,9,h)},Rapado:()=>{}})[o.style]();
+  if (hat){ r(1,10,-29,3,"#e33"); r(8,4,-31,3,"#fff"); }
+  r(4,1,-21,1,"#222"); r(7,1,-21,1,"#222");
+  r(2,8,-16,9,o.shirt); r(2,3,-7,7,"#222"); r(7,3,-7,7,"#222");
 }
 
-function next(){
- step++;
- let messages=[
- "Cada aventura comienza con un primer paso. 🌙",
- "Los mejores recuerdos se construyen poco a poco. ✨",
- "¡Has llegado al final del primer capítulo! ❤️",
- "Esto apenas comienza... ¡pronto habrá más aventuras!"
- ];
- document.getElementById("message").textContent=
- messages[Math.min(step-1,messages.length-1)];
+// ---------- asistente (6 pasos) ----------
+const gp = p => p.split(".").reduce((o,k) => o[k], D);
+const sp = (p,v) => { const a = p.split("."), l = a.pop(); a.reduce((o,k) => o[k], D)[l] = v; };
+const fld = (lb,p,ph,area) => `<label>${lb}</label>` + (area ? `<textarea rows="2" data-k="${p}" placeholder="${esc(ph)}">${esc(gp(p))}</textarea>` : `<input data-k="${p}" placeholder="${esc(ph)}" value="${esc(gp(p))}">`);
+const sw = (p,l) => l.map(c => `<button class="sw${gp(p)==c?" on":""}" style="background:${c}" data-k="${p}" data-v="${c}"></button>`).join("");
+const look = k => `<canvas id="pv" data-o="${k}" width="30" height="40" style="width:120px;height:160px;image-rendering:pixelated;display:block;margin:0 auto 10px;background:#27407e;border:4px solid var(--cink)"></canvas>
+<p>Piel</p>${sw(k+".skin",SK)}<p>Peinado</p>${ST.map(s => `<button class="chip${D[k].style==s?" on":""}" data-k="${k}.style" data-v="${s}">${s}</button>`).join("")}<p>Color de pelo</p>${sw(k+".hair",HC)}<p>Ropa</p>${sw(k+".shirt",CC)}`;
+const okImg = s => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s || "");
+const foto = i => `<label>Foto (opcional)</label>` + (okImg(D.mem[i].f) ? `<img src="${D.mem[i].f}" style="display:block;width:100%;max-height:160px;object-fit:cover;border:3px solid var(--cink)"><button class="chip" data-q="${i}">Quitar foto</button>` : `<input type="file" accept="image/*" data-i="${i}">`);
+const shrink = (file,cb) => { const im = new Image(); im.onload = () => { const k = Math.min(1, 700/Math.max(im.width,im.height)), c = document.createElement("canvas"); c.width = im.width*k; c.height = im.height*k; c.getContext("2d").drawImage(im,0,0,c.width,c.height); cb(c.toDataURL("image/jpeg",.7)); }; im.src = URL.createObjectURL(file); };
+const steps = [
+ () => `<h2>¡Vamos a crear el juego!</h2>${fld("Tu nombre","me","Diego")}${fld("Nombre de tu pareja","you","Sofi")}`,
+ () => `<h2>Cómo se ve ${esc(D.you||"tu pareja")}</h2>${look("yl")}`,
+ () => `<h2>Cómo te ves tú</h2>${look("ml")}`,
+ () => `<h2>Recuerdos</h2>` + D.mem.map((m,i) => `<h3>Recuerdo ${i+1}</h3>${fld("Título","mem."+i+".t",["Donde todo empezó","Nuestra primera cita","Mi momento favorito"][i])}${fld("¿Qué pasó? (corto)","mem."+i+".x","Nos conocimos en la fiesta de Ana.",1)}${foto(i)}`).join(""),
+ () => `<h2>Preguntas</h2><p>Lo que ustedes dos saben…</p>` + D.quiz.map((q,i) => `<h3>Pregunta ${i+1}</h3>${fld("Pregunta","quiz."+i+".q","¿Cuál es mi comida favorita?")}${fld("✅ Respuesta correcta","quiz."+i+".a","Pozole")}${fld("❌ Falsa","quiz."+i+".w.0","Sushi")}${fld("❌ Falsa","quiz."+i+".w.1","Pizza")}`).join("") + `<h3>Final</h3>${fld("Pregunta final","fq","")}${fld("Mensaje cuando diga que sí","fm","",1)}`,
+ () => `<h2>¡Pruébalo!</h2><p>Así lo va a ver ${esc(D.you)}.</p><button class="red" id="try">▶ PROBAR EN PANTALLA COMPLETA</button>`
+];
+let n = 0;
+function wiz(){ stage = "wiz"; $("#w").style.display = "flex"; cv.style.display = ui.style.display = $("#x").style.display = "none"; rw(); }
+function rw(keep){
+  const b = $("#wb"), y = keep ? b.scrollTop : 0;
+  b.innerHTML = steps[n](); b.scrollTop = y;
+  $("#st").textContent = "Paso " + (n+1) + " de 6"; $("#bk").style.visibility = n ? "visible" : "hidden";
+  $("#nx2").textContent = n == 5 ? "CREAR MI LINK" : "SIGUIENTE ➜";
+  const p = $("#pv"); if (p){ const c = p.getContext("2d"); c.clearRect(0,0,30,40); person(c,9,36,D[p.dataset.o],false,true,0); }
+  const tr = $("#try"); if (tr) tr.onclick = () => play(D,true);
+}
+$("#wb").addEventListener("input", e => { if (e.target.dataset.k) sp(e.target.dataset.k, e.target.value); });
+$("#wb").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f && e.target.dataset.i) shrink(f, u => { D.mem[e.target.dataset.i].f = u; rw(true); }); });
+$("#wb").addEventListener("click", e => { if (e.target.dataset && e.target.dataset.q !== undefined){ D.mem[e.target.dataset.q].f = ""; return rw(true); } const k = e.target.dataset && e.target.dataset.v; if (k){ sp(e.target.dataset.k, k); rw(true); } });
+$("#bk").onclick = () => { n--; rw(); };
+$("#nx2").onclick = () => { if (n == 0 && !(D.me.trim() && D.you.trim())) return alert("Escribe los dos nombres"); n == 5 ? done() : (n++, rw()); };
+
+// ---------- link y compartir ----------
+const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))));
+async function save(){
+  const id = Math.random().toString(36).slice(2,12);
+  const r = await fetch(SUPA_URL + "/rest/v1/juegos", {method:"POST", headers:{apikey:SUPA_KEY,"Content-Type":"application/json",Prefer:"return=minimal"}, body:JSON.stringify({id, data:D})});
+  if (!r.ok) throw new Error("save"); return id;
+}
+async function done(){
+  const base = location.href.split("#")[0], photos = D.mem.some(m => okImg(m.f)); let url, hash;
+  if (SUPA_URL){
+    $("#wb").innerHTML = "<h2>Guardando tu juego…</h2>";
+    try { const id = await save(); hash = "g=" + id; } catch(e){ rw(); return alert("No se pudo guardar. Revisa tu conexión y los datos de Supabase."); }
+  } else if (photos){ return alert("Para mandar fotos falta conectar Supabase (gratis). Mientras, quita las fotos del paso 4."); }
+  else hash = "j=" + enc(D);
+  url = base + "#" + hash;
+  $("#st").textContent = "¡Listo!"; $("#bk").style.visibility = "hidden"; $("#nx2").style.visibility = "hidden";
+  $("#wb").innerHTML = `<h2>¡El juego de ${esc(D.you)} está listo! ❤️</h2><p>Este es su link (guárdalo):</p><div class="link">${esc(url)}</div>
+  <button class="red" id="wa">MANDAR POR WHATSAPP</button><button class="opt" id="cp">COPIAR LINK</button><button id="me">JUGARLO YO PRIMERO</button>
+  <p>O que lo escanee desde cualquier celular:</p><div id="qr"></div>`;
+  $("#wa").onclick = () => open("https://wa.me/?text=" + encodeURIComponent("¡" + D.you + ", hice un juego para ti! 🎄 " + url));
+  $("#cp").onclick = () => navigator.clipboard.writeText(url).then(() => $("#cp").textContent = "¡COPIADO!").catch(() => prompt("Copia tu link:", url));
+  $("#me").onclick = () => { location.hash = hash; play(D,false); };
+  const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+  sc.onload = () => { try { new QRCode($("#qr"), {text:url,width:150,height:150}); } catch(e){} }; document.head.appendChild(sc);
 }
 
-document.addEventListener("keydown",e=>{
- if(e.key==="ArrowLeft")move(-1);
- if(e.key==="ArrowRight")move(1);
-});
+// ---------- el juego ----------
+const W = 180; let H = 320;
+function fit(){ H = Math.round(W / (innerWidth / innerHeight)); cv.width = W; cv.height = H; }
+addEventListener("resize", fit); fit();
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const stars = Array.from({length:40}, () => ({x:rnd()*W, y:rnd()*H*.55, p:rnd()*6}));
+const bld = []; for (let x = 0; x < W; x += 20) bld.push({x, h:30+rnd()*50});
+const flakes = Array.from({length:35}, () => ({x:rnd()*W, y:rnd()*H, v:.2+rnd()*.4}));
+const rect = (x,y,w,h,c) => R(g,x,y,w,h,c);
+const heart = (x,y,s,c) => { g.fillStyle = c; [[1,0],[3,0],[0,1],[1,1],[2,1],[3,1],[4,1],[1,2],[2,2],[3,2],[2,3]].forEach(([a,b]) => g.fillRect(Math.round(x+a*s), Math.round(y+b*s), s, s)); };
+function draw(){
+  requestAnimationFrame(draw); if (stage == "wiz") return; t++;
+  const gr = g.createLinearGradient(0,0,0,H); gr.addColorStop(0,"#0c1030"); gr.addColorStop(1,"#27407e"); g.fillStyle = gr; g.fillRect(0,0,W,H);
+  stars.forEach(s => { if (Math.sin(t/20+s.p) > -.3) rect(s.x,s.y,1,1,"#fff"); });
+  rect(150,18,8,8,"#ffe9a0"); rect(153,18,6,6,"#0c1030");
+  const gy = H-40;
+  bld.forEach((b,i) => { rect(b.x,gy-b.h,18,b.h,"#18204f"); for (let wy = gy-b.h+5; wy < gy-6; wy += 9) for (let wx = b.x+3; wx < b.x+15; wx += 6) if ((i*7+wx+wy)%5 > 1) rect(wx,wy,3,4,"#ffc83d"); });
+  for (let x = 6; x < W; x += 38){ rect(x+6,gy-6,4,6,"#4a2f1c"); rect(x,gy-14,16,8,"#1c6b46"); rect(x+3,gy-21,10,8,"#1c6b46"); rect(x+6,gy-27,4,7,"#1c6b46"); }
+  rect(0,gy,W,40,"#e7eefc"); rect(0,gy,W,2,"#bcd0f0");
+  flakes.forEach(f => { f.y += f.v; f.x += Math.sin(t/30+f.v*9)*.15; if (f.y > H) f.y = 0; rect(f.x,f.y,1,1,"#fff"); });
+  const yy = gy+22, fin = stage == "final" || stage == "end";
+  person(g, fin ? W*.55 : W*.74, yy, G.yl, true, true, 0);
+  person(g, fin ? W*.38 : W*px, yy, G.ml, false, true, stage == "walk" ? Math.round(Math.sin(t/6)) : 0);
+  if (stage == "end" && t%14 == 0) hearts.push({x:W*.3+rnd()*70, y:yy-30, v:.4+rnd()*.5});
+  hearts.forEach(h => { h.y -= h.v; heart(h.x,h.y,2,"#ff4d5e"); }); hearts = hearts.filter(h => h.y > -10);
+}
+draw();
+const show = html => ui.innerHTML = html;
+function play(d,p){
+  G = d; pre = p; $("#w").style.display = "none"; cv.style.display = "block"; ui.style.display = "flex"; $("#x").style.display = p ? "block" : "none";
+  if (MUSIC && !bgm){ bgm = new Audio(MUSIC); bgm.loop = true; bgm.volume = .5;
+    const mb = document.createElement("button"); mb.id = "mute"; mb.textContent = "🔊"; document.body.appendChild(mb);
+    mb.onclick = () => { bgm.muted = !bgm.muted; mb.textContent = bgm.muted ? "🔇" : "🔊"; };
+    bgm.addEventListener("error", () => mb.remove()); bgm.addEventListener("playing", () => mb.style.display = "block"); }
+  intro();
+}
+$("#x").onclick = () => { if (bgm) bgm.pause(); wiz(); };
+function intro(){
+  stage = "intro"; px = .12;
+  show(`<p class="tag">★ LA AVENTURA ★</p><h1>${esc(G.me)} &amp; ${esc(G.you)}</h1><p>Un juego hecho solo para ti.</p><button class="red" id="go">▶ EMPEZAR</button>`);
+  $("#go").onclick = () => { if (bgm) bgm.play().catch(() => {}); walk(); };
+}
+function walk(){
+  stage = "walk"; px = .12;
+  show(`<p class="tag">NIVEL 1</p><h1>Ve con ${esc(G.you)}</h1><p class="hint">Toca el botón para caminar hacia ella.</p><button id="step" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);max-width:300px">CAMINAR ➜</button>`);
+  $("#step").onclick = () => { px += .07; if (px >= .56){ hearts = Array.from({length:6}, (_,i) => ({x:60+i*12, y:H-70, v:.6})); $("#step").remove(); setTimeout(() => mem(0), 700); } };
+}
+function mem(i){
+  const L = G.mem.filter(m => m.t.trim() || m.x.trim() || okImg(m.f)); if (!L.length) return quiz(0);
+  stage = "mem"; const m = L[i], last = i == L.length-1;
+  show(`<p class="tag">NIVEL 2 · RECUERDOS ${i+1}/${L.length}</p><div class="card"><h2>${esc(m.t)}</h2><p>${esc(m.x)}</p>${okImg(m.f) ? `<img src="${m.f}" alt="">` : ""}</div><button id="nx">SIGUIENTE ➜</button>`);
+  $("#nx").onclick = () => last ? quiz(0) : mem(i+1);
+}
+let score = 0, total = 0;
+function quiz(i){
+  const L = G.quiz.filter(q => q.q.trim() && q.a.trim()); if (!L.length) return final();
+  if (!i){ score = 0; total = L.length; } stage = "quiz";
+  const it = L[i], opts = [it.a, ...it.w.filter(w => w.trim())].sort(() => Math.random()-.5);
+  show(`<p class="tag">NIVEL 3 · TRIVIA ${i+1}/${L.length}</p><div class="card"><h2>${esc(it.q)}</h2></div>${opts.map(o => `<button class="opt">${esc(o)}</button>`).join("")}`);
+  ui.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    if (b.textContent == it.a) score++;
+    ui.querySelectorAll(".opt").forEach(x => { x.disabled = true; x.className = x.textContent == it.a ? "ok" : (x == b ? "bad" : "opt"); });
+    setTimeout(() => i+1 < L.length ? quiz(i+1) : final(), 900);
+  });
+}
+function final(){
+  stage = "final"; let k = 0;
+  show(`<p class="tag">NIVEL FINAL</p><h1 style="margin-top:6vh">${esc(G.fq)}</h1><button class="red" id="yes" style="max-width:200px;margin-top:30px">SÍ ❤</button><button id="no">NO</button>`);
+  const no = $("#no"); no.style.left = "58%"; no.style.top = "62%";
+  const dodge = e => { e.preventDefault(); k++; no.style.left = (8+Math.random()*70)+"%"; no.style.top = (30+Math.random()*55)+"%"; if (k > 5) no.textContent = "¿en serio? 😅"; };
+  no.addEventListener("pointerdown", dodge); no.addEventListener("pointerenter", dodge);
+  $("#yes").onclick = end;
+}
+function end(){
+  stage = "end";
+  show(`<p class="tag">★ ★ ★</p><h1 style="margin-top:6vh">¡SÍ!</h1><div class="card"><p>${esc(G.fm)}</p>${total ? `<p class="hint">Aciertos en la trivia: ${score}/${total}</p>` : ""}</div><button id="again">↻ JUGAR OTRA VEZ</button>`);
+  $("#again").onclick = intro;
+}
+
+// ---------- inicio: si llega por un link, juega; si no, el asistente ----------
+async function boot(){
+  const h = location.hash;
+  try {
+    let m;
+    if (m = h.match(/^#j=(.+)$/)){ const d = dec(m[1]); if (d && d.yl && d.ml){ D = d; return play(d,false); } }
+    else if ((m = h.match(/^#g=([a-z0-9]+)$/)) && SUPA_URL){
+      $("#w").style.display = "none"; ui.style.display = "flex"; show("<h1>Cargando…</h1>");
+      const r = await fetch(SUPA_URL + "/rest/v1/juegos?id=eq." + m[1] + "&select=data", {headers:{apikey:SUPA_KEY}}), j = await r.json();
+      if (j[0] && j[0].data && j[0].data.yl && j[0].data.ml) return play(j[0].data,false);
+    }
+  } catch(e){}
+  ui.style.display = "none"; wiz();
+}
+boot();
 </script>
 </body>
 </html>
+
